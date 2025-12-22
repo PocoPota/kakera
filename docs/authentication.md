@@ -199,6 +199,66 @@ Firebase の `User` オブジェクトには以下のプロパティが含まれ
 
 これは正常な動作です。Firebase Authentication はポップアップウィンドウでログインを処理し、完了後に元のページに戻ります。
 
+## Turso データベースとの統合
+
+### 概要
+
+Firebase Authentication でユーザー認証を行い、認証されたユーザー情報を Turso データベースに自動的に保存します。
+
+### データフロー
+
+1. ユーザーが Google でログイン
+2. Firebase Authentication が認証を処理
+3. `AuthProvider` が認証状態の変化を検知
+4. 自動的に `/api/users/ensure` APIを呼び出し
+5. Turso の `users` テーブルにユーザー情報を保存（初回のみ）
+
+### 実装の詳細
+
+#### 自動ユーザー作成
+
+`src/lib/useAuth.tsx` の `AuthProvider` 内で、ユーザーがログインした際に自動的にデータベースにレコードを作成します:
+
+```tsx
+const ensureUserInDatabase = async (user: User) => {
+  await fetch("/api/users/ensure", {
+    method: "POST",
+    body: JSON.stringify({
+      firebaseUid: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      photoUrl: user.photoURL,
+    }),
+  });
+};
+```
+
+#### API エンドポイント
+
+`/api/users/ensure` エンドポイントは冪等性を保証しており、既にユーザーが存在する場合は何もしません。
+
+**保存されるデータ:**
+- `firebaseUid` - Firebase UID（一意キー）
+- `email` - メールアドレス
+- `displayName` - 表示名（オプション）
+- `photoUrl` - プロフィール画像URL（オプション）
+- `createdAt` - 作成日時
+- `updatedAt` - 更新日時
+
+詳細は [データベースドキュメント](./database.md) を参照してください。
+
+### データの使い分け
+
+**Firebase Authentication（認証のみ）:**
+- 認証状態の管理
+- セッション管理
+- ログイン・ログアウト
+
+**Turso Database（アプリケーションデータ）:**
+- ユーザーのプロフィール情報
+- アプリケーション固有のデータ
+- 他のテーブルとのリレーション
+
 ## セキュリティに関する注意事項
 
 - Firebase の API キーは公開情報です。クライアントサイドのコードに含まれることは問題ありません

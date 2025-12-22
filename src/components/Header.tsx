@@ -1,5 +1,5 @@
-import { useAuth } from "../lib/useAuth";
 import { loginWithGoogle, logout } from "../lib/auth";
+import { useAuth } from "../lib/useAuth";
 
 export function Header() {
 	const { user, loading } = useAuth();
