@@ -8,6 +8,13 @@
       "when": 1766415419986,
       "tag": "0000_wide_cassandra_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1766416588954,
+      "tag": "0001_clear_hiroim",
+      "breakpoints": true
     }
   ]
 }
