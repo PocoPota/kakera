@@ -45,9 +45,9 @@ TURSO_AUTH_TOKEN=your_turso_auth_token
 
 ```typescript
 export const users = sqliteTable("users", {
-  id: integer({ mode: "number" }).primaryKey({
-    autoIncrement: true,
-  }),
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   firebaseUid: text("firebase_uid").notNull().unique(),
   email: text("email").notNull(),
   displayName: text("display_name"),
@@ -65,7 +65,7 @@ export const users = sqliteTable("users", {
 
 | カラム名 | 型 | 制約 | 説明 |
 |---------|-----|------|------|
-| id | INTEGER | PRIMARY KEY, AUTO INCREMENT | 内部ID |
+| id | TEXT | PRIMARY KEY | 内部ID（UUID） |
 | firebase_uid | TEXT | NOT NULL, UNIQUE | Firebase UID（Firebase Authとの紐付けキー） |
 | email | TEXT | NOT NULL | メールアドレス |
 | display_name | TEXT | NULL | 表示名 |
@@ -182,7 +182,7 @@ pnpm run db:studio
 ```json
 {
   "user": {
-    "id": 1,
+    "id": "550e8400-e29b-41d4-a716-446655440000",
     "firebaseUid": "...",
     "email": "...",
     "displayName": "...",
